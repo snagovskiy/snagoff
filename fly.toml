@@ -1,0 +1,32 @@
+app = "snagoff" # Замените на имя, которое вы создали на Шаге 2
+primary_region = "fra"   # Франкфурт (оптимальный пинг для СНГ и Европы)
+
+[build]
+  image = "vaultwarden/server:latest"
+
+[env]
+  DOMAIN = "https://snagoff.fly.dev" # Замените на ваше имя приложения
+  SIGNUPS_ALLOWED = "true"                    # Оставьте true только для создания первого аккаунта!
+  WEBSOCKET_ENABLED = "true"
+  ROCKET_ADDRESS = "0.0.0.0"
+  ROCKET_PORT = "80"
+
+[mounts]
+  source = "vaultwarden_data"
+  destination = "/data"
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 80
+  # КРИТИЧЕСКИ ВАЖНО для SQLite: отключаем автоостановку, чтобы избежать повреждения БД и задержек
+  auto_stop_machines = false 
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
